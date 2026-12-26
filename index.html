@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>RC-505mkII · Tabletop Loop Station, Auto-Tune & Chop/Screw Deck</title>
+<title>RC-505mkII · Tabletop Loop Station & Auto-Tune</title>
 <style>
   :root {
     --bg-chassis: #0f1115;
@@ -385,9 +386,57 @@
   /* 5-Track Looper Grid */
   .tracks-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: 10px;
+    align-items: start;
   }
+  .track-card.collapsed {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  .track-card.collapsed .collapsed-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .track-card.collapsed .collapsed-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .collapse-btn {
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    background: #171c25;
+    border: 1px solid #2b3242;
+    border-radius: 5px;
+  }
+  .collapse-btn:hover { color: var(--text); border-color: var(--border-bright); }
+  .status-dot-lg {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3a4252;
+    flex-shrink: 0;
+  }
+  .status-dot-lg.rec { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .status-dot-lg.play { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .status-dot-lg.odub { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
   @media (max-width: 1120px) {
     .tracks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -748,139 +797,6 @@
   }
   .ctrl-lbl b { font-family: var(--mono); color: var(--text); font-size: 10px; }
 
-  /* Chop & Screw Deck */
-  .drop-zone {
-    border: 1.5px dashed #384459;
-    background: #0b0e14;
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .drop-zone.dragover {
-    border-color: var(--cyan);
-    background: rgba(24, 216, 245, 0.08);
-  }
-  .waveform-wrap {
-    position: relative;
-    width: 100%;
-    height: 158px;
-    background: #070a0f;
-    border: 1px solid #252f40;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    touch-action: none;
-    margin-bottom: 8px;
-  }
-  .waveform-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: crosshair;
-  }
-  .wave-hint {
-    font-size: 10px;
-    color: var(--text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-
-  .chop-layout {
-    display: grid;
-    grid-template-columns: 1.25fr 0.95fr;
-    gap: 12px;
-  }
-  @media (max-width: 960px) {
-    .chop-layout { grid-template-columns: 1fr; }
-  }
-
-  .pads-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .chop-pad {
-    height: 58px;
-    border-radius: var(--radius-sm);
-    background: linear-gradient(180deg, #212633 0%, #151922 100%);
-    border: 1px solid #303848;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    position: relative;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 3px 8px rgba(0,0,0,0.45);
-  }
-  .chop-pad .p-num { font-family: var(--mono); font-size: 12px; font-weight: 900; color: var(--text); }
-  .chop-pad .p-key { font-family: var(--mono); font-size: 9px; color: var(--text-muted); }
-  .chop-pad.selected { border-color: var(--amber); }
-  .chop-pad.playing {
-    background: linear-gradient(180deg, #ffba33 0%, #d97e00 100%);
-    border-color: #ffe3a3;
-    box-shadow: 0 0 16px var(--amber-glow);
-  }
-  .chop-pad.playing .p-num, .chop-pad.playing .p-key { color: #191000; }
-  .chop-pad.inactive { opacity: 0.32; }
-
-  .screw-box {
-    background: var(--bg-well);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .stutter-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-  }
-  .brake-btn {
-    padding: 12px;
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    background: linear-gradient(180deg, #3a171c, #240d10);
-    border-color: #6b242e;
-    color: #ff9ba6;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-  }
-  .brake-btn.active {
-    background: linear-gradient(180deg, #ff2e43, #a80d1d);
-    border-color: #ff9aa4;
-    color: #fff;
-    box-shadow: 0 0 22px var(--red-glow);
-  }
-
-  .send-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #232833;
-  }
-  .send-lbl {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    margin-right: 4px;
-  }
-
   /* Toast Notification */
   .toast-wrap {
     position: fixed;
@@ -908,6 +824,20 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  /* Phone-friendly thumb layout */
+  @media (max-width: 640px) {
+    .app { padding: 8px 8px 24px; gap: 10px; }
+    .topbar { padding: 8px 10px; gap: 8px; }
+    .top-controls { gap: 6px; width: 100%; }
+    .lcd-box { flex: 1 1 auto; justify-content: space-between; }
+    .pill-btn { padding: 8px 10px; min-height: 36px; }
+    .mini-btn { padding: 7px 4px; min-height: 32px; }
+    .tactile-rec { width: 88px; height: 88px; }
+    .ring-wrap { width: 128px; height: 128px; }
+    .tab-btn { padding: 8px 10px; min-height: 34px; }
+  }
+
   .hidden-file { display: none; }
 </style>
 </head>
@@ -920,7 +850,7 @@
       <span class="brand-badge">RC-505</span>
       <div>
         <div class="brand-title">LOOP STATION <span style="color:var(--red);font-size:13px;">mkII</span></div>
-        <div class="brand-sub">5-Track Looper · Input/Track FX · Auto-Tune · Chop &amp; Screw</div>
+        <div class="brand-sub">5-Track Looper · Input/Track FX · Auto-Tune · Resample</div>
       </div>
     </div>
 
@@ -947,6 +877,7 @@
       </div>
 
       <button id="micToggleBtn" class="pill-btn" title="Enable live microphone input">MIC IN</button>
+      <button id="resampleToggleBtn" class="pill-btn" title="Record live from other playing tracks (1–5) and active Track FX into the target track">RESAMPLE MIX</button>
       <button id="exportWavBtn" class="pill-btn active-green" title="Mix down active loop tracks to WAV">EXPORT WAV</button>
 
       <div class="master-group" title="Master output with brickwall limiter">
@@ -959,7 +890,7 @@
 
   <!-- STATUS / MIC / AUDIO UNLOCK BANNER -->
   <div id="statusBanner" class="banner">
-    <span id="statusBannerText">Click any button or pad to unlock the Web Audio engine. Load the demo beat in <b>Chop &amp; Screw</b> or enable <b>MIC IN</b> to start looping.</span>
+    <span id="statusBannerText">Click any button or pad to unlock the Web Audio engine. Use <b>LOAD</b> on any track, enable <b>MIC IN</b>, or toggle <b>RESAMPLE MIX</b> to start looping.</span>
     <div style="display:flex;gap:6px;align-items:center;">
       <button id="armAudioBtn" class="pill-btn active-cyan">ARM AUDIO</button>
       <button id="dismissBannerBtn" class="mini-btn" style="padding:4px 8px;">✕</button>
@@ -973,7 +904,6 @@
       <button class="tab-btn" data-view="looper">5-Track Looper</button>
       <button class="tab-btn" data-view="fx">FX Banks (A–D)</button>
       <button class="tab-btn" data-view="autotune">Auto-Tune</button>
-      <button class="tab-btn" data-view="chop">Chop &amp; Screw</button>
     </div>
     <div class="status-strip" id="miniStatusStrip">
       <span>LIMITER: ON</span>
@@ -1104,106 +1034,6 @@
       </div>
     </section>
   </div>
-
-  <!-- SECTION 4: AUDIO UPLOAD + CHOP & SCREW DECK -->
-  <section class="panel" id="panel-chop">
-    <div class="panel-header">
-      <div class="panel-title"><span class="led amber"></span> Audio Upload · Chop &amp; Screw Deck</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-        <button id="chopLoadDemoBtn" class="pill-btn active-amber">LOAD DEMO BEAT</button>
-        <button id="chopPlayBtn" class="pill-btn active-green">PLAY LOOP</button>
-        <button id="chopStopBtn" class="pill-btn">STOP</button>
-        <button id="chopModeToggle" class="pill-btn active-cyan" title="Choke cuts previous pad; Poly overlaps">MODE: CHOKE</button>
-      </div>
-    </div>
-
-    <div class="drop-zone" id="dropZone">
-      <div>
-        <div style="font-size:12px;font-weight:700;" id="chopFileName">No sample loaded — drop MP3, WAV, M4A, or OGG here</div>
-        <div style="font-size:11px;color:var(--text-dim);" id="chopFileMeta">Or click <b>Load Demo Beat</b> above to generate a groovy 4-bar lo-fi sample instantly.</div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button id="browseSampleBtn" class="pill-btn">UPLOAD AUDIO</button>
-        <input type="file" id="chopFileInput" class="hidden-file" accept="audio/*">
-        <button id="autoChop4Btn" class="mini-btn" style="padding:6px 9px;">4 CHOPS</button>
-        <button id="autoChop8Btn" class="mini-btn" style="padding:6px 9px;">8 CHOPS</button>
-        <button id="autoChop16Btn" class="mini-btn" style="padding:6px 9px;">16 CHOPS</button>
-        <button id="clearChopsBtn" class="mini-btn" style="padding:6px 9px;">RESET</button>
-      </div>
-    </div>
-
-    <div class="waveform-wrap">
-      <canvas id="waveformCanvas" class="waveform-canvas" width="1200" height="158"></canvas>
-    </div>
-    <div class="wave-hint">
-      <span>Drag green <b>START</b> / red <b>END</b> markers to trim · Click waveform to add chop · Drag amber markers to nudge · Right-click/double-click chop to delete</span>
-      <span style="font-family:var(--mono);color:var(--amber);" id="chopCountLabel">SLICES: 8</span>
-    </div>
-
-    <div class="chop-layout">
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:10px;font-weight:800;letter-spacing:0.09em;color:var(--text-dim);">CHOP PADS (KEYS: 1–4, Q–R, A–F, Z–V)</span>
-          <span style="font-family:var(--mono);font-size:10px;color:var(--amber);" id="selectedPadLabel">PAD 1 SELECTED</span>
-        </div>
-        <div class="pads-grid" id="padsGrid"></div>
-
-        <div class="send-row">
-          <span class="send-lbl">Send <select id="sendSourceSelect" style="padding:2px 5px;font-size:10px;"><option value="loop">Full Screwed Loop</option><option value="slice">Selected Slice</option></select> to:</span>
-          <button class="mini-btn" data-send-track="0">TRK 1</button>
-          <button class="mini-btn" data-send-track="1">TRK 2</button>
-          <button class="mini-btn" data-send-track="2">TRK 3</button>
-          <button class="mini-btn" data-send-track="3">TRK 4</button>
-          <button class="mini-btn" data-send-track="4">TRK 5</button>
-        </div>
-      </div>
-
-      <div class="screw-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:10px;font-weight:800;letter-spacing:0.1em;color:var(--amber);">CHOP &amp; SCREW CONTROLS</span>
-          <button id="slowedReverbMacroBtn" class="pill-btn active-purple" style="padding:4px 8px;font-size:10px;">SLOWED + REVERB</button>
-        </div>
-
-        <div class="slider-row">
-          <span class="lbl" style="width:74px;">VARISPEED</span>
-          <input type="range" id="screwSpeed" class="accent-amber" min="0.5" max="1.5" step="0.01" value="1.0">
-          <span class="val" style="width:46px;" id="screwSpeedVal">1.00x</span>
-        </div>
-
-        <div class="slider-row">
-          <span class="lbl" style="width:74px;">PITCH (ST)</span>
-          <input type="range" id="screwPitch" class="accent-cyan" min="-12" max="12" step="1" value="0">
-          <span class="val" style="width:46px;" id="screwPitchVal">0 st</span>
-        </div>
-
-        <div class="slider-row">
-          <span class="lbl" style="width:74px;">WASH / REV</span>
-          <input type="range" id="screwReverb" class="accent-purple" min="0" max="1" step="0.02" value="0.12">
-          <span class="val" style="width:46px;" id="screwReverbVal">12%</span>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-          <button id="halfTimeBtn" class="mini-btn" style="padding:6px;">½ HALF</button>
-          <button id="normTimeBtn" class="mini-btn" style="padding:6px;">1× NORM</button>
-          <button id="dblTimeBtn" class="mini-btn" style="padding:6px;">2× DBL</button>
-          <button id="reverseToggleBtn" class="mini-btn" style="padding:6px;">⇄ REV</button>
-        </div>
-
-        <div>
-          <div style="font-size:9px;color:var(--text-dim);font-weight:700;letter-spacing:0.08em;margin-bottom:4px;">HOLD STUTTER / BEAT REPEAT</div>
-          <div class="stutter-row">
-            <button class="mini-btn stutter-btn" data-div="4" style="padding:7px;">1/4</button>
-            <button class="mini-btn stutter-btn" data-div="8" style="padding:7px;">1/8</button>
-            <button class="mini-btn stutter-btn" data-div="16" style="padding:7px;">1/16</button>
-            <button class="mini-btn stutter-btn" data-div="32" style="padding:7px;">1/32</button>
-          </div>
-        </div>
-
-        <button id="vinylBrakeBtn" class="brake-btn">HOLD: VINYL BRAKE / TAPE STOP</button>
-      </div>
-    </div>
-  </section>
-
 </div>
 
 <div class="toast-wrap" id="toastWrap"></div>
@@ -1223,7 +1053,6 @@
     pentatonic: [0,3,5,7,10],
     phrygian: [0,1,3,5,7,8,10]
   };
-  const PAD_KEYS = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
   const FX_TYPES = [
     { id: 'none', name: '— Bypass / Empty —', lx: 'PARAM 1', ly: 'PARAM 2' },
     { id: 'lpf', name: 'Lowpass Filter', lx: 'FREQ', ly: 'RES Q' },
@@ -1714,6 +1543,7 @@
     bpm: 92,
     audioReady: false,
     micEnabled: false,
+    resampleMode: false,
     micMonitor: false,
     rhythmPlaying: false,
     rhythmVol: 0.45,
@@ -1725,8 +1555,6 @@
     tapTimes: [],
     testToneOn: false,
     vinylFlickActive: false,
-    vinylBrakeActive: false,
-    stutterDivActive: 0,
     tracks: Array.from({ length: 5 }, (_, i) => ({
       id: i,
       name: 'Empty',
@@ -1736,6 +1564,8 @@
       volume: 0.85,
       pan: 0,
       muted: false,
+      resampleMuted: false,
+      collapsed: i >= 2,
       solo: false,
       fxSend: true,
       startTime: 0,
@@ -1745,26 +1575,7 @@
       gainNode: null,
       panNode: null,
       analyser: null
-    })),
-    chop: {
-      buffer: null,
-      revBuffer: null,
-      fileName: '',
-      trimStart: 0, // 0..1
-      trimEnd: 1,   // 0..1
-      slices: [],   // sorted fractions 0..1 inside trim
-      selectedPad: 0,
-      chokeMode: true,
-      loopPlaying: false,
-      loopSource: null,
-      padSources: [],
-      playStartCtxTime: 0,
-      playOffsetSec: 0,
-      speed: 1.0,
-      pitchSt: 0,
-      reverbMix: 0.12,
-      reverse: false
-    }
+    }))
   };
 
   /* Audio Nodes */
@@ -1776,10 +1587,7 @@
   let inputMonitorGain = null;
   let trackBus = null;
   let trackDryBus = null;
-  let chopBus = null;
-  let chopReverb = null;
-  let chopRevGain = null;
-  let chopDryGain = null;
+  let resampleBus = null;
   let autoTune = null;
   let inputFxSlots = [];
   let trackFxSlots = [];
@@ -1836,10 +1644,15 @@
       inputBus.connect(inputMonitorGain);
       inputMonitorGain.connect(limiter);
 
+      // Pre-Limiter Resample Mix Bus (captures other tracks + Track FX)
+      resampleBus = audioCtx.createGain();
+      resampleBus.gain.value = 1.0;
+
       // Track Bus: Tracks -> Track FX A-D -> Limiter
       trackBus = audioCtx.createGain();
       trackDryBus = audioCtx.createGain();
       trackDryBus.connect(limiter);
+      trackDryBus.connect(resampleBus);
 
       trackFxSlots = [
         new FxSlot(audioCtx, 'A', 'lpf', 0.65, 0.3),
@@ -1853,6 +1666,7 @@
       trackFxSlots[1].output.connect(trackFxSlots[2].input);
       trackFxSlots[2].output.connect(trackFxSlots[3].input);
       trackFxSlots[3].output.connect(limiter);
+      trackFxSlots[3].output.connect(resampleBus);
 
       // Per-track audio nodes
       state.tracks.forEach(tr => {
@@ -1867,19 +1681,7 @@
         tr.analyser.connect(trackBus);
       });
 
-      // Chop & Screw Bus (Independent Reverb Wash)
-      chopBus = audioCtx.createGain();
-      chopDryGain = audioCtx.createGain();
-      chopRevGain = audioCtx.createGain();
-      chopRevGain.gain.value = state.chop.reverbMix;
-      chopReverb = audioCtx.createConvolver();
-      chopReverb.buffer = createImpulseResponse(audioCtx, 3.6, 2.2);
 
-      chopBus.connect(chopDryGain);
-      chopDryGain.connect(limiter);
-      chopBus.connect(chopReverb);
-      chopReverb.connect(chopRevGain);
-      chopRevGain.connect(limiter);
 
       renderFxSlots();
     }
@@ -1940,7 +1742,7 @@
       toast('Mic armed → Auto-Tune → Input FX');
     } catch (err) {
       banner.className = 'banner err';
-      bText.innerHTML = 'Microphone permission denied or no mic found. Enable mic access in your browser, or use <b>LOAD DEMO BEAT</b> / <b>UPLOAD AUDIO</b> / <b>TEST TONE</b>.';
+      bText.innerHTML = 'Microphone permission denied or no mic found. Enable mic access in your browser, or use <b>LOAD</b> on any track / <b>TEST TONE</b>.';
       toast('Mic access denied', 'err');
     }
   }
@@ -2099,17 +1901,39 @@
     grid.innerHTML = '';
     state.tracks.forEach((tr, i) => {
       const card = document.createElement('div');
-      card.className = `track-card state-${tr.status}` + (tr.buffer ? ' has-audio' : '');
+      card.className = `track-card state-${tr.status}` + (tr.buffer ? ' has-audio' : '') + (tr.collapsed ? ' collapsed' : '');
       card.id = `trackCard-${i}`;
 
       const badgeClass = tr.status === 'recording' ? 'rec' : (tr.status === 'playing' ? 'play' : (tr.status === 'overdubbing' ? 'odub' : ''));
       const btnLabel = tr.status === 'recording' ? 'STOP REC' : (tr.status === 'playing' ? 'OVERDUB' : (tr.status === 'overdubbing' ? 'PLAY' : (tr.buffer ? 'PLAY' : 'REC')));
       const lenStr = tr.buffer ? `${tr.buffer.duration.toFixed(1)}s` : 'EMPTY';
 
+      if (tr.collapsed) {
+        const dotCls = tr.status === 'recording' ? 'rec' : (tr.status === 'playing' ? 'play' : (tr.status === 'overdubbing' ? 'odub' : ''));
+        const compactPlayLbl = tr.status === 'playing' ? 'STOP' : (tr.status === 'recording' || tr.status === 'overdubbing' ? 'STOP' : (tr.buffer ? 'PLAY' : 'REC'));
+        card.innerHTML = `
+          <div class="collapsed-left">
+            <span class="status-dot-lg ${dotCls}" title="${tr.status.toUpperCase()}"></span>
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;white-space:nowrap;">TRK ${i + 1}</span>
+            <span class="track-name" style="flex:1;min-width:0;" title="${tr.name}">${tr.name}${tr.buffer ? ' · ' + lenStr : ''}</span>
+          </div>
+          <div class="collapsed-right">
+            <button class="mini-btn" style="padding:5px 8px;" data-action="${tr.status === 'stopped' ? 'main' : 'stop'}" data-track="${i}">${compactPlayLbl}</button>
+            <button class="mini-btn ${tr.muted ? 'active-mute' : ''}" style="padding:5px 7px;" data-action="mute" data-track="${i}" title="Mute track">M</button>
+            <button class="collapse-btn" data-action="toggle-collapse" data-track="${i}" title="Expand Track ${i + 1}" aria-label="Expand Track ${i + 1}">+</button>
+          </div>
+        `;
+        grid.appendChild(card);
+        return;
+      }
+
       card.innerHTML = `
         <div class="track-head">
           <span>TRK ${i + 1}</span>
-          <span class="track-badge ${badgeClass}">${tr.status.toUpperCase()}</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span class="track-badge ${badgeClass}">${tr.status.toUpperCase()}</span>
+            <button class="collapse-btn" data-action="toggle-collapse" data-track="${i}" title="Minimize Track ${i + 1}" aria-label="Minimize Track ${i + 1}">−</button>
+          </div>
         </div>
         <div class="track-name" title="${tr.name}">${tr.name}</div>
 
@@ -2151,7 +1975,7 @@
         </div>
       `;
       // Fix pan slider dataset
-      card.querySelector('input[data-slider="pan"]').dataset.track = i;
+      const panInp = card.querySelector('input[data-slider="pan"]'); if (panInp) panInp.dataset.track = i;
       grid.appendChild(card);
     });
 
@@ -2181,6 +2005,7 @@
         }
         else if (act === 'undo') undoTrack(i);
         else if (act === 'clear') clearTrack(i);
+        else if (act === 'toggle-collapse') { state.tracks[i].collapsed = !state.tracks[i].collapsed; renderTracksUI(); }
       };
     });
 
@@ -2205,8 +2030,8 @@
     if (!audioCtx) return;
     const anySolo = state.tracks.some(t => t.solo);
     state.tracks.forEach(tr => {
-      const audible = anySolo ? tr.solo : !tr.muted;
-      tr.gainNode.gain.setTargetAtTime(audible ? tr.volume : 0, audioCtx.currentTime, 0.02);
+      const audible = (anySolo ? tr.solo : !tr.muted) && !tr.resampleMuted;
+      tr.gainNode.gain.setTargetAtTime(audible ? tr.volume : 0, audioCtx.currentTime, 0.015);
     });
   }
 
@@ -2226,19 +2051,32 @@
 
   function startTrackRecording(i, isOverdub) {
     const tr = state.tracks[i];
-    if (!state.micEnabled && !state.testToneOn) {
-      toast('Enable MIC IN or TEST TONE first to record live!', 'amber');
+    const useResample = state.resampleMode;
+    if (!useResample && !state.micEnabled && !state.testToneOn) {
+      toast('Enable MIC IN, TEST TONE, or RESAMPLE MIX first!', 'amber');
       return;
     }
 
     tr.recChunks = [];
+    tr.recFromResample = useResample;
     const recNode = audioCtx.createScriptProcessor(2048, 1, 1);
     recNode.onaudioprocess = (e) => {
       if (tr.status === 'recording' || tr.status === 'overdubbing') {
         tr.recChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
       }
     };
-    inputBus.connect(recNode);
+
+    const sourceBus = useResample ? resampleBus : inputBus;
+    sourceBus.connect(recNode);
+    tr.recSourceBus = sourceBus;
+
+    // Prevent feedback loops: exclude the recording target track from the resample capture
+    if (useResample) {
+      tr.resampleMuted = true;
+      updateTrackGains();
+      toast(`Resampling mix → Track ${i + 1} (target track muted to prevent feedback)`, 'amber');
+    }
+
     const silent = audioCtx.createGain();
     silent.gain.value = 0;
     recNode.connect(silent);
@@ -2263,8 +2101,13 @@
     const tr = state.tracks[i];
     if (tr.autoStopTimer) { clearTimeout(tr.autoStopTimer); tr.autoStopTimer = null; }
     if (tr.recNode) {
-      try { inputBus.disconnect(tr.recNode); tr.recNode.disconnect(); tr.recSilent.disconnect(); } catch (_) {}
+      try { (tr.recSourceBus || inputBus).disconnect(tr.recNode); tr.recNode.disconnect(); tr.recSilent.disconnect(); } catch (_) {}
       tr.recNode = null;
+      tr.recSourceBus = null;
+    }
+    if (tr.resampleMuted) {
+      tr.resampleMuted = false;
+      updateTrackGains();
     }
 
     const totalSamples = tr.recChunks.reduce((acc, c) => acc + c.length, 0);
@@ -2295,7 +2138,7 @@
         const dst = buf.getChannelData(0);
         for (let s = 0; s < len; s++) dst[s] = s < recorded.length ? recorded[s] : 0;
         tr.buffer = buf;
-        tr.name = `Mic Loop ${i + 1}`;
+        tr.name = tr.recFromResample ? `Resample ${i + 1}` : `Mic Loop ${i + 1}`;
         if (state.masterLoopLenSec <= 0) {
           state.masterLoopLenSec = buf.duration;
           document.getElementById('loopLenLabel').textContent = `LOOP: ${buf.duration.toFixed(1)}s`;
@@ -2630,384 +2473,7 @@
     pad.onpointerup = pad.onpointercancel = () => { dragging = false; };
   }
 
-  /* =========================================================
-     CHOP & SCREW DECK
-  ========================================================= */
-  function createReversedBuffer(buf) {
-    const rev = audioCtx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
-    for (let c = 0; c < buf.numberOfChannels; c++) {
-      const src = buf.getChannelData(c);
-      const dst = rev.getChannelData(c);
-      for (let i = 0; i < buf.length; i++) dst[i] = src[buf.length - 1 - i];
-    }
-    return rev;
-  }
 
-  function loadChopBuffer(buf, name) {
-    state.chop.buffer = buf;
-    state.chop.revBuffer = createReversedBuffer(buf);
-    state.chop.fileName = name;
-    state.chop.trimStart = 0;
-    state.chop.trimEnd = 1;
-    autoChop(8);
-    document.getElementById('chopFileName').textContent = name;
-    document.getElementById('chopFileMeta').textContent = `${buf.duration.toFixed(2)}s · ${buf.sampleRate} Hz · ${buf.numberOfChannels}ch · Ready to chop & screw`;
-    drawWaveform();
-    toast(`Loaded "${name}" into Chop & Screw deck`);
-  }
-
-  function generateDemoBeat() {
-    ensureAudio();
-    const sr = audioCtx.sampleRate;
-    const bars = 2;
-    const beatSec = 60 / state.bpm;
-    const dur = beatSec * 4 * bars;
-    const len = Math.floor(sr * dur);
-    const buf = audioCtx.createBuffer(2, len, sr);
-    const L = buf.getChannelData(0);
-    const R = buf.getChannelData(1);
-
-    const chordRoots = [196.0, 233.08, 174.61, 155.56]; // G3, Bb3, F3, Eb3 moody lo-fi
-    for (let i = 0; i < len; i++) {
-      const t = i / sr;
-      const beat = t / beatSec;
-      const barPos = beat % 4;
-      const barIdx = Math.floor(beat / 2) % 4;
-      const step = (beat * 4) % 16;
-
-      // Warm electric piano / chord pad
-      const f = chordRoots[barIdx];
-      const envChord = Math.exp(-((beat % 2) * 1.4)) * 0.14;
-      const chord = (Math.sin(2*Math.PI*f*t) + 0.6*Math.sin(2*Math.PI*f*1.189*t) + 0.5*Math.sin(2*Math.PI*f*1.498*t)) * envChord;
-
-      // 808 Kick
-      const kickHits = [0, 7, 10];
-      let kick = 0;
-      for (const kh of kickHits) {
-        const dt = (step - kh) * (beatSec / 4);
-        if (dt >= 0 && dt < 0.35) {
-          kick += Math.sin(2 * Math.PI * (52 + 95 * Math.exp(-dt * 28)) * dt) * Math.exp(-dt * 8) * 0.55;
-        }
-      }
-
-      // Snare on 2 & 4
-      let snare = 0;
-      for (const sh of [4, 12]) {
-        const dt = (step - sh) * (beatSec / 4);
-        if (dt >= 0 && dt < 0.16) {
-          snare += ((Math.random() * 2 - 1) * Math.exp(-dt * 26) * 0.35);
-        }
-      }
-
-      // Swung hi-hat
-      const hDt = ((step % 2) * (beatSec / 4));
-      const hat = (Math.random() * 2 - 1) * Math.exp(-hDt * 60) * 0.08;
-
-      const s = clamp(chord + kick + snare + hat, -0.95, 0.95);
-      L[i] = clamp(s + chord * 0.12, -0.98, 0.98);
-      R[i] = clamp(s - chord * 0.12, -0.98, 0.98);
-    }
-
-    loadChopBuffer(buf, `Demo Lo-Fi Beat (${state.bpm} BPM)`);
-  }
-
-  function autoChop(count) {
-    const start = state.chop.trimStart;
-    const end = state.chop.trimEnd;
-    const slices = [];
-    for (let i = 0; i < count; i++) {
-      slices.push(start + ((end - start) * i) / count);
-    }
-    state.chop.slices = slices;
-    state.chop.selectedPad = 0;
-    document.getElementById('chopCountLabel').textContent = `SLICES: ${slices.length}`;
-    renderChopPads();
-    drawWaveform();
-  }
-
-  function getEffectiveChopRate() {
-    return clamp(state.chop.speed * Math.pow(2, state.chop.pitchSt / 12), 0.25, 2.5);
-  }
-
-  function triggerPad(idx) {
-    ensureAudio();
-    const c = state.chop;
-    if (!c.buffer || idx >= c.slices.length) return;
-    c.selectedPad = idx;
-    document.getElementById('selectedPadLabel').textContent = `PAD ${idx + 1} SELECTED`;
-
-    if (c.chokeMode) {
-      c.padSources.forEach(s => { try { s.stop(); } catch (_) {} });
-      c.padSources = [];
-    }
-
-    const activeBuf = c.reverse ? c.revBuffer : c.buffer;
-    const sFrac = c.slices[idx];
-    const eFrac = idx + 1 < c.slices.length ? c.slices[idx + 1] : c.trimEnd;
-    const startSec = clamp(sFrac * activeBuf.duration, 0, activeBuf.duration - 0.01);
-    const durSec = Math.max(0.03, (eFrac - sFrac) * activeBuf.duration);
-
-    const src = audioCtx.createBufferSource();
-    src.buffer = activeBuf;
-    src.playbackRate.value = getEffectiveChopRate();
-    src.connect(chopBus);
-    src.start(0, startSec, durSec);
-    c.padSources.push(src);
-
-    // Visual flash
-    const padEl = document.querySelector(`.chop-pad[data-pad="${idx}"]`);
-    if (padEl) {
-      padEl.classList.add('playing');
-      setTimeout(() => padEl.classList.remove('playing'), Math.min(400, (durSec / src.playbackRate.value) * 1000));
-    }
-    renderChopPads();
-  }
-
-  function playChopLoop() {
-    ensureAudio();
-    const c = state.chop;
-    if (!c.buffer) { toast('Load a sample or click Load Demo Beat first!', 'amber'); return; }
-    stopChopLoop();
-    const activeBuf = c.reverse ? c.revBuffer : c.buffer;
-    const src = audioCtx.createBufferSource();
-    src.buffer = activeBuf;
-    src.loop = true;
-    src.loopStart = c.trimStart * activeBuf.duration;
-    src.loopEnd = Math.max(src.loopStart + 0.05, c.trimEnd * activeBuf.duration);
-    src.playbackRate.value = getEffectiveChopRate();
-    src.connect(chopBus);
-    src.start(0, src.loopStart);
-    c.loopSource = src;
-    c.loopPlaying = true;
-    c.playStartCtxTime = audioCtx.currentTime;
-    c.playOffsetSec = src.loopStart;
-    document.getElementById('chopPlayBtn').classList.add('active-green');
-  }
-
-  function stopChopLoop() {
-    const c = state.chop;
-    if (c.loopSource) {
-      try { c.loopSource.stop(); c.loopSource.disconnect(); } catch (_) {}
-      c.loopSource = null;
-    }
-    c.loopPlaying = false;
-  }
-
-  function applyChopPlaybackRate() {
-    const c = state.chop;
-    const r = getEffectiveChopRate();
-    if (c.loopSource && !state.vinylBrakeActive) {
-      c.loopSource.playbackRate.setTargetAtTime(r, audioCtx.currentTime, 0.03);
-    }
-    document.getElementById('screwSpeedVal').textContent = c.speed.toFixed(2) + 'x';
-    document.getElementById('screwPitchVal').textContent = (c.pitchSt > 0 ? '+' : '') + c.pitchSt + ' st';
-    document.getElementById('screwReverbVal').textContent = Math.round(c.reverbMix * 100) + '%';
-    if (chopRevGain) chopRevGain.gain.setTargetAtTime(c.reverbMix, audioCtx.currentTime, 0.03);
-  }
-
-  function renderChopPads() {
-    const grid = document.getElementById('padsGrid');
-    grid.innerHTML = '';
-    for (let i = 0; i < 16; i++) {
-      const active = i < state.chop.slices.length;
-      const btn = document.createElement('button');
-      btn.className = 'chop-pad' + (active ? '' : ' inactive') + (state.chop.selectedPad === i ? ' selected' : '');
-      btn.dataset.pad = i;
-      btn.innerHTML = `<span class="p-num">${i + 1}</span><span class="p-key">[${PAD_KEYS[i].toUpperCase()}]</span>`;
-      btn.onpointerdown = () => triggerPad(i);
-      grid.appendChild(btn);
-    }
-  }
-
-  /* Send Chop Slice or Screwed Loop straight into Track 1-5 */
-  async function sendChopToTrack(trackIdx) {
-    ensureAudio();
-    const c = state.chop;
-    if (!c.buffer) { toast('Load a sample in Chop & Screw first!', 'amber'); return; }
-    const mode = document.getElementById('sendSourceSelect').value;
-    const activeBuf = c.reverse ? c.revBuffer : c.buffer;
-    let sSec = c.trimStart * activeBuf.duration;
-    let eSec = c.trimEnd * activeBuf.duration;
-    let label = `Screw Loop (${c.speed.toFixed(2)}x)`;
-
-    if (mode === 'slice' && c.slices.length > 0) {
-      const idx = Math.min(c.selectedPad, c.slices.length - 1);
-      sSec = c.slices[idx] * activeBuf.duration;
-      eSec = (idx + 1 < c.slices.length ? c.slices[idx + 1] : c.trimEnd) * activeBuf.duration;
-      label = `Chop Pad ${idx + 1}`;
-    }
-
-    const rawDur = Math.max(0.05, eSec - sSec);
-    const rate = getEffectiveChopRate();
-    const outDur = rawDur / rate;
-    const offline = new OfflineAudioContext(2, Math.max(100, Math.floor(outDur * audioCtx.sampleRate)), audioCtx.sampleRate);
-
-    const src = offline.createBufferSource();
-    src.buffer = activeBuf;
-    src.playbackRate.value = rate;
-    const dryG = offline.createGain(); dryG.gain.value = 1;
-    const revG = offline.createGain(); revG.gain.value = c.reverbMix;
-    const conv = offline.createConvolver();
-    conv.buffer = createImpulseResponse(offline, 2.2, 2.4);
-
-    src.connect(dryG); dryG.connect(offline.destination);
-    src.connect(conv); conv.connect(revG); revG.connect(offline.destination);
-    src.start(0, sSec, rawDur);
-
-    const rendered = await offline.startRendering();
-    const tr = state.tracks[trackIdx];
-    stopTrack(trackIdx);
-    tr.undoBuffer = tr.buffer;
-    tr.buffer = rendered;
-    tr.name = label;
-    if (state.masterLoopLenSec <= 0) {
-      state.masterLoopLenSec = rendered.duration;
-      document.getElementById('loopLenLabel').textContent = `LOOP: ${rendered.duration.toFixed(1)}s`;
-    }
-    renderTracksUI();
-    toast(`Sent "${label}" → Track ${trackIdx + 1}`);
-  }
-
-  /* Interactive Waveform Canvas */
-  function drawWaveform() {
-    const canvas = document.getElementById('waveformCanvas');
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.fillStyle = '#070a0f';
-    ctx.fillRect(0, 0, w, h);
-
-    // Center grid line
-    ctx.strokeStyle = '#18212e';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-
-    const buf = state.chop.reverse ? state.chop.revBuffer : state.chop.buffer;
-    if (!buf) {
-      ctx.fillStyle = '#536076';
-      ctx.font = 'bold 14px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('DROP AUDIO FILE HERE OR CLICK "LOAD DEMO BEAT"', w / 2, h / 2 + 5);
-      return;
-    }
-
-    const data = buf.getChannelData(0);
-    const step = Math.ceil(data.length / w);
-    const mid = h / 2;
-
-    // Trim shade outside
-    const xStart = state.chop.trimStart * w;
-    const xEnd = state.chop.trimEnd * w;
-
-    ctx.fillStyle = '#18d8f5';
-    for (let x = 0; x < w; x++) {
-      let min = 1, max = -1;
-      for (let j = 0; j < step; j++) {
-        const idx = x * step + j;
-        if (idx >= data.length) break;
-        const v = data[idx];
-        if (v < min) min = v;
-        if (v > max) max = v;
-      }
-      ctx.globalAlpha = (x >= xStart && x <= xEnd) ? 0.85 : 0.22;
-      const y1 = mid + min * (h * 0.44);
-      const y2 = mid + max * (h * 0.44);
-      ctx.fillRect(x, y1, 1, Math.max(1, y2 - y1));
-    }
-    ctx.globalAlpha = 1;
-
-    // Slice markers
-    state.chop.slices.forEach((s, idx) => {
-      const sx = s * w;
-      ctx.strokeStyle = state.chop.selectedPad === idx ? '#ffdd70' : '#ffaa00';
-      ctx.lineWidth = state.chop.selectedPad === idx ? 2.5 : 1.5;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#ffaa00';
-      ctx.fillRect(sx, 2, 18, 14);
-      ctx.fillStyle = '#140c00';
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(idx + 1), sx + 9, 12);
-    });
-
-    // Trim START (green) & END (red) handles
-    ctx.fillStyle = '#18e67e';
-    ctx.fillRect(xStart - 2, 0, 4, h);
-    ctx.fillRect(xStart, h - 18, 42, 18);
-    ctx.fillStyle = '#041f11'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
-    ctx.fillText('START', xStart + 4, h - 6);
-
-    ctx.fillStyle = '#ff2e43';
-    ctx.fillRect(xEnd - 2, 0, 4, h);
-    ctx.fillRect(Math.max(0, xEnd - 34), h - 18, 34, 18);
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'right';
-    ctx.fillText('END', xEnd - 4, h - 6);
-  }
-
-  function setupWaveformInteractions() {
-    const canvas = document.getElementById('waveformCanvas');
-    let dragMode = null; // 'start' | 'end' | slice index
-
-    const getFrac = (e) => {
-      const r = canvas.getBoundingClientRect();
-      return clamp((e.clientX - r.left) / r.width, 0, 1);
-    };
-
-    canvas.onpointerdown = (e) => {
-      if (!state.chop.buffer || e.button === 2) return;
-      const f = getFrac(e);
-      if (Math.abs(f - state.chop.trimStart) < 0.025) dragMode = 'start';
-      else if (Math.abs(f - state.chop.trimEnd) < 0.025) dragMode = 'end';
-      else {
-        const hitIdx = state.chop.slices.findIndex(s => Math.abs(s - f) < 0.02);
-        if (hitIdx >= 0) { dragMode = hitIdx; state.chop.selectedPad = hitIdx; renderChopPads(); }
-        else if (state.chop.slices.length < 16 && f > state.chop.trimStart && f < state.chop.trimEnd) {
-          state.chop.slices.push(f);
-          state.chop.slices.sort((a, b) => a - b);
-          document.getElementById('chopCountLabel').textContent = `SLICES: ${state.chop.slices.length}`;
-          renderChopPads();
-          drawWaveform();
-          return;
-        }
-      }
-      canvas.setPointerCapture(e.pointerId);
-    };
-
-    canvas.onpointermove = (e) => {
-      if (dragMode === null) return;
-      const f = getFrac(e);
-      if (dragMode === 'start') state.chop.trimStart = clamp(f, 0, state.chop.trimEnd - 0.04);
-      else if (dragMode === 'end') state.chop.trimEnd = clamp(f, state.chop.trimStart + 0.04, 1);
-      else if (typeof dragMode === 'number') {
-        state.chop.slices[dragMode] = clamp(f, state.chop.trimStart, state.chop.trimEnd);
-      }
-      drawWaveform();
-    };
-
-    canvas.onpointerup = canvas.onpointercancel = () => {
-      if (typeof dragMode === 'number') {
-        state.chop.slices.sort((a, b) => a - b);
-        renderChopPads();
-      }
-      dragMode = null;
-    };
-
-    canvas.oncontextmenu = (e) => {
-      e.preventDefault();
-      if (!state.chop.buffer) return;
-      const f = getFrac(e);
-      const hitIdx = state.chop.slices.findIndex(s => Math.abs(s - f) < 0.025);
-      if (hitIdx >= 0 && state.chop.slices.length > 1) {
-        state.chop.slices.splice(hitIdx, 1);
-        document.getElementById('chopCountLabel').textContent = `SLICES: ${state.chop.slices.length}`;
-        renderChopPads();
-        drawWaveform();
-      }
-    };
-  }
 
   /* =========================================================
      ANIMATION LOOP (Meters, Rings, Auto-Tune LCD)
@@ -3100,6 +2566,17 @@
   document.getElementById('armAudioBtn').onclick = () => { ensureAudio(); toast('Audio Engine Armed!'); };
   document.getElementById('dismissBannerBtn').onclick = () => document.getElementById('statusBanner').classList.add('hidden');
   document.getElementById('micToggleBtn').onclick = toggleMic;
+  document.getElementById('resampleToggleBtn').onclick = (e) => {
+    ensureAudio();
+    state.resampleMode = !state.resampleMode;
+    const btn = e.currentTarget;
+    btn.classList.toggle('active-amber', state.resampleMode);
+    btn.textContent = state.resampleMode ? 'RESAMPLE: ON' : 'RESAMPLE MIX';
+    toast(state.resampleMode
+      ? 'Resample ON — hit REC/OVERDUB on any track to record other tracks + Track FX'
+      : 'Resample OFF — recording uses MIC IN / Test Tone',
+      state.resampleMode ? 'amber' : '');
+  };
   document.getElementById('exportWavBtn').onclick = exportSessionWav;
 
   // BPM & Tap Tempo
@@ -3200,10 +2677,6 @@
     const slot = trackFxSlots[3];
     slot._prevType = slot.type; slot._prevOn = slot.enabled;
     slot.setType('vinyl'); slot.p1 = 0.9; slot.setEnabled(true);
-    if (state.chop.loopSource) {
-      state.chop.loopSource.playbackRate.cancelScheduledValues(audioCtx.currentTime);
-      state.chop.loopSource.playbackRate.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.55);
-    }
   };
   vinylFlickBtn.onpointerup = vinylFlickBtn.onpointerleave = () => {
     if (!vinylFlickBtn.classList.contains('active')) return;
@@ -3211,191 +2684,7 @@
     const slot = trackFxSlots[3];
     slot.setType(slot._prevType || 'flanger');
     slot.setEnabled(!!slot._prevOn);
-    if (state.chop.loopSource) {
-      state.chop.loopSource.playbackRate.cancelScheduledValues(audioCtx.currentTime);
-      state.chop.loopSource.playbackRate.setTargetAtTime(getEffectiveChopRate(), audioCtx.currentTime, 0.12);
-    }
   };
 
   // Auto-Tune controls
-  document.getElementById('testToneBtn').onclick = toggleTestTone;
-  document.getElementById('autoTuneToggleBtn').onclick = (e) => {
-    ensureAudio();
-    autoTune.enabled = !autoTune.enabled;
-    autoTune.updateMix();
-    e.target.classList.toggle('active-purple', autoTune.enabled);
-    e.target.textContent = autoTune.enabled ? 'ACTIVE' : 'BYPASS';
-  };
-  document.getElementById('atKey').onchange = (e) => { if (autoTune) autoTune.keyIdx = e.target.selectedIndex; };
-  document.getElementById('atScale').onchange = (e) => { if (autoTune) autoTune.scale = e.target.value; };
-  document.getElementById('atRetune').oninput = (e) => {
-    const v = Number(e.target.value);
-    document.getElementById('atRetuneVal').textContent = v + ' ms';
-    if (autoTune) autoTune.retuneMs = v;
-  };
-  document.getElementById('atMix').oninput = (e) => {
-    const v = Number(e.target.value);
-    document.getElementById('atMixVal').textContent = v + '%';
-    if (autoTune) { autoTune.mix = v / 100; autoTune.updateMix(); }
-  };
-  document.getElementById('atFormant').oninput = (e) => {
-    const v = Number(e.target.value);
-    document.getElementById('atFormantVal').textContent = (v > 0 ? '+' : '') + v + ' st';
-    if (autoTune) { autoTune.formant = v; autoTune.updateMix(); }
-  };
-
-  // Chop & Screw controls
-  document.getElementById('chopLoadDemoBtn').onclick = generateDemoBeat;
-  document.getElementById('chopPlayBtn').onclick = playChopLoop;
-  document.getElementById('chopStopBtn').onclick = stopChopLoop;
-  document.getElementById('chopModeToggle').onclick = (e) => {
-    state.chop.chokeMode = !state.chop.chokeMode;
-    e.target.textContent = state.chop.chokeMode ? 'MODE: CHOKE' : 'MODE: POLY';
-    e.target.classList.toggle('active-cyan', state.chop.chokeMode);
-  };
-  document.getElementById('browseSampleBtn').onclick = () => document.getElementById('chopFileInput').click();
-  document.getElementById('autoChop4Btn').onclick = () => autoChop(4);
-  document.getElementById('autoChop8Btn').onclick = () => autoChop(8);
-  document.getElementById('autoChop16Btn').onclick = () => autoChop(16);
-  document.getElementById('clearChopsBtn').onclick = () => {
-    state.chop.trimStart = 0; state.chop.trimEnd = 1; autoChop(8);
-  };
-
-  async function handleChopFile(file) {
-    ensureAudio();
-    try {
-      const ab = await file.arrayBuffer();
-      const buf = await audioCtx.decodeAudioData(ab);
-      loadChopBuffer(buf, file.name);
-    } catch (_) {
-      toast('Could not decode audio file (try MP3, WAV, M4A, or OGG)', 'err');
-    }
-  }
-  document.getElementById('chopFileInput').onchange = (e) => {
-    if (e.target.files[0]) handleChopFile(e.target.files[0]);
-    e.target.value = '';
-  };
-
-  const dz = document.getElementById('dropZone');
-  dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('dragover'); };
-  dz.ondragleave = () => dz.classList.remove('dragover');
-  dz.ondrop = (e) => {
-    e.preventDefault(); dz.classList.remove('dragover');
-    if (e.dataTransfer.files[0]) handleChopFile(e.dataTransfer.files[0]);
-  };
-
-  document.getElementById('screwSpeed').oninput = (e) => { ensureAudio(); state.chop.speed = parseFloat(e.target.value); applyChopPlaybackRate(); };
-  document.getElementById('screwPitch').oninput = (e) => { ensureAudio(); state.chop.pitchSt = Number(e.target.value); applyChopPlaybackRate(); };
-  document.getElementById('screwReverb').oninput = (e) => { ensureAudio(); state.chop.reverbMix = parseFloat(e.target.value); applyChopPlaybackRate(); };
-
-  document.getElementById('slowedReverbMacroBtn').onclick = () => {
-    ensureAudio();
-    state.chop.speed = 0.78; state.chop.pitchSt = -2; state.chop.reverbMix = 0.58;
-    document.getElementById('screwSpeed').value = 0.78;
-    document.getElementById('screwPitch').value = -2;
-    document.getElementById('screwReverb').value = 0.58;
-    applyChopPlaybackRate();
-    toast('Slowed + Reverb macro engaged');
-  };
-  document.getElementById('halfTimeBtn').onclick = () => {
-    ensureAudio(); state.chop.speed = 0.5; document.getElementById('screwSpeed').value = 0.5; applyChopPlaybackRate();
-  };
-  document.getElementById('normTimeBtn').onclick = () => {
-    ensureAudio(); state.chop.speed = 1.0; state.chop.pitchSt = 0; state.chop.reverbMix = 0.12;
-    document.getElementById('screwSpeed').value = 1; document.getElementById('screwPitch').value = 0; document.getElementById('screwReverb').value = 0.12;
-    applyChopPlaybackRate();
-  };
-  document.getElementById('dblTimeBtn').onclick = () => {
-    ensureAudio(); state.chop.speed = 1.5; document.getElementById('screwSpeed').value = 1.5; applyChopPlaybackRate();
-  };
-  document.getElementById('reverseToggleBtn').onclick = (e) => {
-    ensureAudio();
-    state.chop.reverse = !state.chop.reverse;
-    e.target.classList.toggle('active-amber', state.chop.reverse);
-    drawWaveform();
-    if (state.chop.loopPlaying) playChopLoop();
-  };
-
-  // Momentary Stutter / Beat Repeat buttons
-  let stutterHoldTimer = null;
-  document.querySelectorAll('.stutter-btn').forEach(btn => {
-    const startStutter = () => {
-      ensureAudio();
-      const div = Number(btn.dataset.div);
-      btn.classList.add('active-amber');
-      const ms = (60 / state.bpm) * (4 / div) * 1000;
-      triggerPad(state.chop.selectedPad);
-      clearInterval(stutterHoldTimer);
-      stutterHoldTimer = setInterval(() => triggerPad(state.chop.selectedPad), ms);
-    };
-    const endStutter = () => {
-      btn.classList.remove('active-amber');
-      clearInterval(stutterHoldTimer);
-    };
-    btn.onpointerdown = startStutter;
-    btn.onpointerup = btn.onpointerleave = btn.onpointercancel = endStutter;
-  });
-
-  // Momentary Vinyl Brake
-  const vBrake = document.getElementById('vinylBrakeBtn');
-  vBrake.onpointerdown = () => {
-    ensureAudio();
-    state.vinylBrakeActive = true;
-    vBrake.classList.add('active');
-    if (state.chop.loopSource) {
-      state.chop.loopSource.playbackRate.cancelScheduledValues(audioCtx.currentTime);
-      state.chop.loopSource.playbackRate.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.65);
-    }
-  };
-  vBrake.onpointerup = vBrake.onpointerleave = vBrake.onpointercancel = () => {
-    if (!state.vinylBrakeActive) return;
-    state.vinylBrakeActive = false;
-    vBrake.classList.remove('active');
-    if (state.chop.loopSource) {
-      state.chop.loopSource.playbackRate.cancelScheduledValues(audioCtx.currentTime);
-      state.chop.loopSource.playbackRate.setTargetAtTime(getEffectiveChopRate(), audioCtx.currentTime, 0.14);
-    }
-  };
-
-  // Send Chop -> Track 1-5
-  document.querySelectorAll('[data-send-track]').forEach(btn => {
-    btn.onclick = () => sendChopToTrack(Number(btn.dataset.sendTrack));
-  });
-
-  // Keyboard shortcuts for Chop Pads
-  window.addEventListener('keydown', (e) => {
-    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName) || e.repeat) return;
-    const key = e.key.toLowerCase();
-    const padIdx = PAD_KEYS.indexOf(key);
-    if (padIdx >= 0 && state.chop.buffer) triggerPad(padIdx);
-  });
-
-  // View Tabs
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const v = btn.dataset.view;
-      document.getElementById('panel-looper').classList.toggle('hidden', v !== 'all' && v !== 'looper');
-      document.getElementById('panel-mid').style.display = (v === 'all' || v === 'fx' || v === 'autotune') ? 'grid' : 'none';
-      document.getElementById('panel-fx').classList.toggle('hidden', v !== 'all' && v !== 'fx');
-      document.getElementById('panel-autotune').classList.toggle('hidden', v !== 'all' && v !== 'autotune');
-      document.getElementById('panel-mid').style.gridTemplateColumns = v === 'all' ? '' : '1fr';
-      document.getElementById('panel-chop').classList.toggle('hidden', v !== 'all' && v !== 'chop');
-      if (v === 'all' || v === 'chop') drawWaveform();
-    };
-  });
-
-  /* INITIAL RENDER */
-  renderTracksUI();
-  renderFxSlots();
-  renderChopPads();
-  setupXyPad();
-  setupWaveformInteractions();
-  drawWaveform();
-  animate();
-})();
-</script>
-</body>
-</html>
-```
+  document.getEl
