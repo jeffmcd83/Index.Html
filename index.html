@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1985,27 +1984,46 @@
 
   function bindTrackEvents() {
     document.querySelectorAll('[data-action]').forEach(btn => {
-      btn.onclick = () => {
-        ensureAudio();
+      btn.onclick = (e) => {
+        if (e) e.stopPropagation();
         const i = Number(btn.dataset.track);
         const act = btn.dataset.action;
-        if (act === 'main') handleTrackMain(i);
-        else if (act === 'stop') stopTrack(i);
-        else if (act === 'mute') { state.tracks[i].muted = !state.tracks[i].muted; updateTrackGains(); renderTracksUI(); }
-        else if (act === 'solo') { state.tracks[i].solo = !state.tracks[i].solo; updateTrackGains(); renderTracksUI(); }
-        else if (act === 'fx') {
-          state.tracks[i].fxSend = !state.tracks[i].fxSend;
-          state.tracks[i].analyser.disconnect();
-          state.tracks[i].analyser.connect(state.tracks[i].fxSend ? trackBus : trackDryBus);
+        if (act === 'toggle-collapse') {
+          state.tracks[i].collapsed = !state.tracks[i].collapsed;
           renderTracksUI();
+          return;
         }
-        else if (act === 'load') {
+        if (act === 'mute') {
+          state.tracks[i].muted = !state.tracks[i].muted;
+          updateTrackGains();
+          renderTracksUI();
+          return;
+        }
+        if (act === 'solo') {
+          state.tracks[i].solo = !state.tracks[i].solo;
+          updateTrackGains();
+          renderTracksUI();
+          return;
+        }
+        if (act === 'stop') { stopTrack(i); return; }
+        if (act === 'clear') { clearTrack(i); return; }
+        if (act === 'undo') { undoTrack(i); return; }
+        if (act === 'load') {
           window._pendingTrackLoad = i;
           document.getElementById('trackFileInput').click();
+          return;
         }
-        else if (act === 'undo') undoTrack(i);
-        else if (act === 'clear') clearTrack(i);
-        else if (act === 'toggle-collapse') { state.tracks[i].collapsed = !state.tracks[i].collapsed; renderTracksUI(); }
+
+        ensureAudio();
+        if (act === 'main') handleTrackMain(i);
+        else if (act === 'fx') {
+          state.tracks[i].fxSend = !state.tracks[i].fxSend;
+          if (state.tracks[i].analyser) {
+            try { state.tracks[i].analyser.disconnect(); } catch (_) {}
+            state.tracks[i].analyser.connect(state.tracks[i].fxSend ? trackBus : trackDryBus);
+          }
+          renderTracksUI();
+        }
       };
     });
 
@@ -2031,7 +2049,7 @@
     const anySolo = state.tracks.some(t => t.solo);
     state.tracks.forEach(tr => {
       const audible = (anySolo ? tr.solo : !tr.muted) && !tr.resampleMuted;
-      tr.gainNode.gain.setTargetAtTime(audible ? tr.volume : 0, audioCtx.currentTime, 0.015);
+      if (tr.gainNode) tr.gainNode.gain.setTargetAtTime(audible ? tr.volume : 0, audioCtx.currentTime, 0.015);
     });
   }
 
@@ -2618,7 +2636,7 @@
   document.getElementById('monitorToggleBtn').onclick = (e) => {
     ensureAudio();
     state.micMonitor = !state.micMonitor;
-    inputMonitorGain.gain.setTargetAtTime(state.micMonitor ? 0.75 : 0, audioCtx.currentTime, 0.03);
+    if (inputMonitorGain) inputMonitorGain.gain.setTargetAtTime(state.micMonitor ? 0.75 : 0, audioCtx.currentTime, 0.03);
     e.target.classList.toggle('active-amber', state.micMonitor);
     if (state.micMonitor) toast('Mic monitor ON (headphones recommended!)', 'amber');
   };
@@ -2665,7 +2683,10 @@
     renderFxSlots();
   };
   document.getElementById('fxBypassAllBtn').onclick = () => {
-    getActiveFxArray().forEach(s => s.setEnabled(false));
+    getActiveFxArray().forEach(s => {
+      if (typeof s.setEnabled === 'function') s.setEnabled(false);
+      else s.enabled = false;
+    });
     renderFxSlots();
     toast(`${state.activeFxBank.toUpperCase()} FX bypassed`);
   };
@@ -2673,18 +2694,7 @@
   const vinylFlickBtn = document.getElementById('vinylFlickBtn');
   vinylFlickBtn.onpointerdown = () => {
     ensureAudio();
+    if (!trackFxSlots || !trackFxSlots[3]) return;
     vinylFlickBtn.classList.add('active');
     const slot = trackFxSlots[3];
-    slot._prevType = slot.type; slot._prevOn = slot.enabled;
-    slot.setType('vinyl'); slot.p1 = 0.9; slot.setEnabled(true);
-  };
-  vinylFlickBtn.onpointerup = vinylFlickBtn.onpointerleave = () => {
-    if (!vinylFlickBtn.classList.contains('active')) return;
-    vinylFlickBtn.classList.remove('active');
-    const slot = trackFxSlots[3];
-    slot.setType(slot._prevType || 'flanger');
-    slot.setEnabled(!!slot._prevOn);
-  };
-
-  // Auto-Tune controls
-  document.getEl
+  
