@@ -2691,10 +2691,86 @@
     toast(`${state.activeFxBank.toUpperCase()} FX bypassed`);
   };
 
-  const vinylFlickBtn = document.getElementById('vinylFlickBtn');
+    const vinylFlickBtn = document.getElementById('vinylFlickBtn');
+  let _vinylPrev = null;
   vinylFlickBtn.onpointerdown = () => {
     ensureAudio();
     if (!trackFxSlots || !trackFxSlots[3]) return;
-    vinylFlickBtn.classList.add('active');
+    vinylFlickBtn.classList.add('active-red');
     const slot = trackFxSlots[3];
+    _vinylPrev = { type: slot.type, p1: slot.p1, p2: slot.p2, enabled: slot.enabled };
+    slot.setType('vinyl');
+    slot.p1 = 0.88;
+    slot.p2 = 0.6;
+    slot.setEnabled(true);
+    if (state.activeFxBank === 'track') renderFxSlots();
+  };
+  const releaseVinyl = () => {
+    vinylFlickBtn.classList.remove('active-red');
+    if (!_vinylPrev || !trackFxSlots || !trackFxSlots[3]) return;
+    const slot = trackFxSlots[3];
+    slot.setType(_vinylPrev.type);
+    slot.p1 = _vinylPrev.p1;
+    slot.p2 = _vinylPrev.p2;
+    slot.setEnabled(_vinylPrev.enabled);
+    _vinylPrev = null;
+    if (state.activeFxBank === 'track') renderFxSlots();
+  };
+  vinylFlickBtn.onpointerup = vinylFlickBtn.onpointerleave = vinylFlickBtn.onpointercancel = releaseVinyl;
+
+  // Auto-Tune Controls
+  document.getElementById('testToneBtn').onclick = toggleTestTone;
+  document.getElementById('autoTuneToggleBtn').onclick = (e) => {
+    ensureAudio();
+    if (!autoTune) return;
+    autoTune.enabled = !autoTune.enabled;
+    autoTune.updateMix();
+    e.currentTarget.classList.toggle('active-purple', autoTune.enabled);
+    e.currentTarget.textContent = autoTune.enabled ? 'ACTIVE' : 'BYPASS';
+    toast(autoTune.enabled ? 'Auto-Tune ACTIVE' : 'Auto-Tune bypassed');
+  };
+  document.getElementById('atKey').onchange = (e) => {
+    if (autoTune) autoTune.keyIdx = Math.max(0, NOTE_NAMES.indexOf(e.target.value));
+  };
+  document.getElementById('atScale').onchange = (e) => {
+    if (autoTune) autoTune.scale = e.target.value;
+  };
+  document.getElementById('atRetune').oninput = (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('atRetuneVal').textContent = `${v} ms`;
+    if (autoTune) autoTune.retuneMs = v;
+  };
+  document.getElementById('atMix').oninput = (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('atMixVal').textContent = `${v}%`;
+    if (autoTune) { autoTune.mix = v / 100; autoTune.updateMix(); }
+  };
+  document.getElementById('atFormant').oninput = (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('atFormantVal').textContent = `${v > 0 ? '+' : ''}${v} st`;
+    if (autoTune) { autoTune.formant = v; autoTune.updateMix(); }
+  };
+
+  // View Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = btn.dataset.view;
+      document.getElementById('panel-looper').classList.toggle('hidden', v !== 'all' && v !== 'looper');
+      document.getElementById('panel-fx').classList.toggle('hidden', v !== 'all' && v !== 'fx');
+      document.getElementById('panel-autotune').classList.toggle('hidden', v !== 'all' && v !== 'autotune');
+      document.getElementById('panel-mid').classList.toggle('hidden', v === 'looper');
+    };
+  });
+
+  // Boot UI
+  renderTracksUI();
+  renderFxSlots();
+  setupXyPad();
+  animate();
+})();
+</script>
+</body>
+</html>
   
